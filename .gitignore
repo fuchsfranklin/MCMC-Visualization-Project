@@ -1,0 +1,15 @@
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.DS_Store
+Thumbs.db
+
+# Written by the app while it runs; outfile7-9 are the committed burn-in animations
+outfile1.gif
+outfile2.gif
+outfile3.gif
+outfile4.gif
+outfile5.gif
+outfile6.gif
+outfile10.gif

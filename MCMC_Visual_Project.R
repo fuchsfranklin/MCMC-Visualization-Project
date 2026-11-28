@@ -28,7 +28,7 @@ ui <- navbarPage(theme = shinytheme("flatly"),
                           h1("Introduction and Background"),
                           hr(),
                           h4("A Stochastic Models and Simulation Project"),
-                          h4(a("Franklin Fuchs", href = "https://franklinfuchs.shinyapps.io/franklinfuchs/")),
+                          h4(a("Franklin Fuchs", href = "https://fuchsfranklin.github.io")),
                           h6("University of Nevada, Reno (UNR)"),
                           hr(),
                           
@@ -367,7 +367,10 @@ MH_norm2 <- function(n=100, x_initial=0, mup=0, sdp=1, mut=0, sdt=1)
   
   for (i in 2:n){
     proposal = samples[i-1] + rnorm(1,mup,sdp)  # Proposal value
-    if ((dnorm(proposal,mut,sdt) / dnorm(samples[i-1],mut,sdt)) > runif(1))
+    # A proposal mean other than 0 makes the step asymmetric, so the Hastings term q(x|x*)/q(x*|x) is needed.
+    # Without it the chain drifts: with mup = 0.5 it centres near 1 instead of 0.
+    hastings = dnorm(samples[i-1] - proposal, mup, sdp) / dnorm(proposal - samples[i-1], mup, sdp)
+    if ((dnorm(proposal,mut,sdt) / dnorm(samples[i-1],mut,sdt)) * hastings > runif(1))
       samples[i] = proposal                 # Accept proposal value
     else (samples[i] = samples[i-1])        # Reject proposal value
   }
@@ -386,7 +389,8 @@ MH_norm3 <- function(n=100, mup=0, sdp=1, a=2.3, b=2.7)
   samples[1] <- x  # initial value is the mean of the gamma distribution
   for (i in 2:n) {
     proposal <- x + rnorm(1,mup,sdp)  
-    aprob <- min(1, (dgamma(proposal,a,b)/dgamma(x,a,b)))
+    hastings <- dnorm(x - proposal, mup, sdp) / dnorm(proposal - x, mup, sdp)  # same correction as MH_norm2
+    aprob <- min(1, (dgamma(proposal,a,b)/dgamma(x,a,b)) * hastings)
     u <- runif(1)
     if (u < aprob){
       x <- proposal
