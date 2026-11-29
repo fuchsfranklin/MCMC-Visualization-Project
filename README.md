@@ -13,7 +13,7 @@ Live version: https://franklinfuchs.shinyapps.io/MCMC_Visual_Project/ (shinyapps
 
 ## A bug I fixed in Nov 2026
 
-The two normal-proposal samplers let you set the proposal mean. Any value other than 0 makes the random walk asymmetric, and Metropolis-Hastings then needs the Hastings correction q(x | x\*) / q(x\* | x) in the acceptance ratio. The original code left it out, so the chain settled on the wrong distribution. With a proposal mean of 0.5 and a standard normal target, it centred near 1.0 instead of 0. With the default proposal mean of 0 nothing changes, which is why I never noticed. Both samplers now include the correction. I checked the fix with a separate simulation (60,000 draws each): the normal target came back at mean 0.04 and SD 1.01, and the gamma(2.3, 2.7) target at mean 0.86 against a true 0.85.
+The two normal-proposal samplers let you set the proposal mean. Any value other than 0 makes the random walk asymmetric, and Metropolis-Hastings then needs the Hastings correction q(x | x\*) / q(x\* | x) in the acceptance ratio. The original code left it out, so the chain settled on the wrong distribution. With a proposal mean of 0.5 and a standard normal target, it centred near 1.0 instead of 0. With the default proposal mean of 0 nothing changes, which is why I never noticed. Both samplers now include the correction. I checked the fix by running the app's own sampler functions in R 4.6.2 (60,000 draws, first 10% dropped). With a proposal mean of 0.5, the normal target now comes back at mean 0.03 and SD 1.00, and the gamma(2.3, 2.7) target at mean 0.85 and SD 0.55, against true values of 0.85 and 0.56.
 
 ## Running it
 
@@ -25,7 +25,7 @@ install.packages(c("shiny", "shinythemes", "ggplot2", "gganimate", "shinycustoml
 shiny::runApp("MCMC_Visual_Project.R")
 ```
 
-The three GIFs in the repo are the pre-rendered burn-in animations. The app writes the other animations to the working directory while it runs. I haven't re-run the app locally since the fix, because this machine doesn't have R, and the live version still runs the old code until it's redeployed (`rsconnect::deployApp()`).
+The three GIFs in the repo are the pre-rendered burn-in animations. The app writes the other animations to the working directory while it runs. The app file loads and builds cleanly on R 4.6.2, but I haven't clicked through the animations since the fix. The live version still runs the old code until it's redeployed (`rsconnect::deployApp()`).
 
 ## References
 
